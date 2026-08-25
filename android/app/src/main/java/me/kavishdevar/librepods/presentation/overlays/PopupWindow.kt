@@ -139,6 +139,13 @@ class PopupWindow(
 
                 val vid = mView.findViewById<VideoView>(R.id.video)
                 vid.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE)
+                // Consume playback errors: VideoView's default handler builds an
+                // AlertDialog on our Service context, which has no window token.
+                vid.setOnErrorListener { _, what, extra ->
+                    Log.e("PopupWindow", "video failed ($what/$extra), hiding it")
+                    vid.visibility = View.GONE
+                    true
+                }
                 vid.setVideoPath("android.resource://me.kavishdevar.librepods/" + R.raw.connected)
                 vid.resolveAdjustedSize(vid.width, vid.height)
                 vid.start()

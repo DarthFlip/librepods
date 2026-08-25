@@ -147,8 +147,12 @@ class AirPodsQSService : TileService() {
     override fun onClick() {
         super.onClick()
         Log.d("AirPodsQSService", "onClick - Current state: $isAirPodsConnected, Current mode: $currentAncMode")
+        // Re-read rather than trusting the cached flag: a disconnect while the
+        // shade is closed never reaches the tile, so it can look active but stale.
+        isAirPodsConnected = BluetoothConnectionManager.aacpSocket?.isConnected == true
         if (!isAirPodsConnected) {
             Log.d("AirPodsQSService", "Tile clicked but AirPods not connected.")
+            updateTile()
             return
         }
 
@@ -195,10 +199,11 @@ class AirPodsQSService : TileService() {
         }
         val nextMode = getNextAncMode()
         Log.d("AirPodsQSService", "Cycling ANC mode to: $nextMode")
-        service.aacpManager.sendControlCommand(
+        val sent = service.aacpManager.sendControlCommand(
             AACPManager.Companion.ControlCommandIdentifiers.LISTENING_MODE.value,
             nextMode
         )
+        if (!sent) Log.w("AirPodsQSService", "LISTENING_MODE $nextMode was not sent")
     }
 
     private fun updateTile() {

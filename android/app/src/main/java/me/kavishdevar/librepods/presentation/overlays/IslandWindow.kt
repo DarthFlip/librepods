@@ -376,6 +376,13 @@ class IslandWindow(private val context: Context) {
         val videoView = islandView.findViewById<VideoView>(R.id.island_video_view)
         val videoUri = "android.resource://me.kavishdevar.librepods/${R.raw.island}".toUri()
         videoView.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE)
+        // Consume playback errors: VideoView's default handler builds an
+        // AlertDialog on our Service context, which has no window token.
+        videoView.setOnErrorListener { _, what, extra ->
+            e("IslandWindow", "video failed ($what/$extra), hiding it")
+            videoView.visibility = View.GONE
+            true
+        }
         videoView.setVideoURI(videoUri)
         videoView.setOnPreparedListener { mediaPlayer ->
             mediaPlayer.isLooping = true

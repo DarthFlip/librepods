@@ -33,7 +33,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  * constructing and parsing packets for communication with AirPods.
  */
 class AACPManager {
-    private val TAG = "AACPManager[${System.identityHashCode(this)}]"
+    private val TAG = "AACPManager"
     companion object {
         @Suppress("unused")
         object Opcodes {
