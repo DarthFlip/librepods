@@ -85,10 +85,12 @@ android {
         create("foss") {
             dimension = "env"
             buildConfigField("Boolean", "PLAY_BUILD", "false")
+            buildConfigField("Boolean", "PLATFORM_AAP_FIX", "true")
         }
         create("play") {
             dimension = "env"
             buildConfigField("Boolean", "PLAY_BUILD", "true")
+            buildConfigField("Boolean", "PLATFORM_AAP_FIX", "false")
             versionNameSuffix = "-play"
             minSdk = 36
         }

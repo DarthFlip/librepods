@@ -20,9 +20,13 @@ package me.kavishdevar.librepods.utils
 
 import android.content.SharedPreferences
 import android.os.Build
+import me.kavishdevar.librepods.BuildConfig
 import androidx.core.content.edit
 
 fun isSupported(sharedPreferences: SharedPreferences): Boolean {
+    // Set for builds shipped on a platform carrying the AAP L2CAP fix, where
+    // the PSM 0x1001 channel opens without Xposed or root.
+    if (BuildConfig.PLATFORM_AAP_FIX) return true
     if (Build.VERSION.SDK_INT >= 37) return true
 
     val isBypassFlagActive = sharedPreferences.getBoolean("bypass_device_check.v2", false)

@@ -389,9 +389,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         localMac = config.selfMacAddress
         if (localMac.isEmpty()) {
             if (checkSelfPermission("android.permission.LOCAL_MAC_ADDRESS") == PackageManager.PERMISSION_GRANTED) {
-                val bluetoothManager = getSystemService(BluetoothManager::class.java)
-                val bluetoothAdapter = bluetoothManager.adapter
-                localMac = bluetoothAdapter.address
+                // getAddress() returns null until the adapter has come up once
+                // (Settings.Secure.bluetooth_address is unset after a wipe), and
+                // Kotlin's null-check on the platform type crashes the service.
+                localMac = getSystemService(BluetoothManager::class.java)
+                    ?.adapter?.address.orEmpty()
             } else {
                 localMac = try {
                     val process = Runtime.getRuntime().exec(
