@@ -38,6 +38,7 @@ import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.bluetooth.AACPManager
 import me.kavishdevar.librepods.bluetooth.BluetoothConnectionManager
 import me.kavishdevar.librepods.data.AirPodsNotifications
+import me.kavishdevar.librepods.data.Capability
 import me.kavishdevar.librepods.data.NoiseControlMode
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -155,6 +156,11 @@ class AirPodsQSService : TileService() {
             updateTile()
             return
         }
+        if (!supportsListeningMode()) {
+            Log.d("AirPodsQSService", "Tile clicked but this model has no listening mode.")
+            updateTile()
+            return
+        }
 
         val clickBehavior = "cycle" // sharedPreferences.getString("qs_click_behavior", "dialog") ?: "dialog"
 
@@ -212,7 +218,13 @@ class AirPodsQSService : TileService() {
 
         val deviceName = sharedPreferences.getString("name", "AirPods") ?: "AirPods"
 
-        if (isAirPodsConnected) {
+        if (isAirPodsConnected && !supportsListeningMode()) {
+            // Showing modes here would be a lie: the buds drop the command.
+            tile.state = Tile.STATE_UNAVAILABLE
+            tile.label = deviceName
+            tile.subtitle = "No noise control"
+            tile.icon = Icon.createWithResource(this, R.drawable.airpods)
+        } else if (isAirPodsConnected) {
             tile.state = Tile.STATE_ACTIVE
             tile.label = getModeLabel(currentAncMode)
             tile.subtitle = deviceName
@@ -234,6 +246,13 @@ class AirPodsQSService : TileService() {
 
     private fun isOffModeEnabled(): Boolean {
         return sharedPreferences.getBoolean("off_listening_mode", true)
+    }
+
+    // Models without ANC hardware (AirPods 2, 3, 4 non-ANC) ignore LISTENING_MODE.
+    // Unknown model means the device info has not arrived yet: fail open.
+    private fun supportsListeningMode(): Boolean {
+        val model = ServiceManager.getService()?.airpodsInstance?.model ?: return true
+        return model.capabilities.contains(Capability.LISTENING_MODE)
     }
 
     private fun getAvailableModes(): List<Int> {
