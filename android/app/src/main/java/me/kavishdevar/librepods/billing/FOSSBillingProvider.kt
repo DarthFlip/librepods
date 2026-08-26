@@ -31,6 +31,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
 
 class FOSSBillingProvider(context: Context): BillingProvider {
@@ -64,7 +65,7 @@ class FOSSBillingProvider(context: Context): BillingProvider {
     }
 
     override fun queryPurchases() {
-        val stored = sharedPreferences.getBoolean("foss_upgraded", false)
+        val stored = sharedPreferences.getBoolean("foss_upgraded", BuildConfig.PLATFORM_AAP_FIX)
         if (stored != _isPremium.value) {
             _isPremium.value = stored
         }

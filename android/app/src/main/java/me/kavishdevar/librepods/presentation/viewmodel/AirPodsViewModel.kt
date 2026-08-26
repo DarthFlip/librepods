@@ -514,7 +514,7 @@ class AirPodsViewModel(
 
         // faulty update on Play caused PLAY_BUILD to be false and resulted in use of FOSS billing in Play. since FOSS is not verified, we need to give 2 weeks to verify the purchase
         if (BuildConfig.PLAY_BUILD) {
-            val fossUpgraded = sharedPreferences.getBoolean("foss_upgraded", false)
+            val fossUpgraded = sharedPreferences.getBoolean("foss_upgraded", BuildConfig.PLATFORM_AAP_FIX)
             val expiryTime = sharedPreferences.getLong("premium_expiry_time", 0L)
             val now = System.currentTimeMillis()
 
