@@ -72,6 +72,7 @@ class BLEManager(private val context: Context) {
         fun onEarStateChanged(device: AirPodsStatus, leftInEar: Boolean, rightInEar: Boolean)
         fun onBatteryChanged(device: AirPodsStatus)
         fun onDeviceDisappeared()
+        fun onProximityKeysMissing() {}
     }
 
     private var mBluetoothLeScanner: BluetoothLeScanner? = null
@@ -81,6 +82,7 @@ class BLEManager(private val context: Context) {
     private val verifiedAddresses = mutableSetOf<String>()
     private val sharedPreferences: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private var currentGlobalLidState: Boolean? = null
+    private var lastKeyRequestMs: Long = 0
     private var lastBroadcastTime: Long = 0
     private val processedAddresses = mutableSetOf<String>()
 
@@ -275,7 +277,11 @@ class BLEManager(private val context: Context) {
 
             if (!verifiedAddresses.contains(address)) {
                 val irk = getIrkFromPreferences()
-                if (irk == null || !BluetoothCryptography.verifyRPA(address, irk)) {
+                if (irk == null) {
+                    requestMissingProximityKeys()
+                    return
+                }
+                if (!BluetoothCryptography.verifyRPA(address, irk)) {
                     return
                 }
                 verifiedAddresses.add(address)
@@ -428,6 +434,16 @@ class BLEManager(private val context: Context) {
     }
 
     @OptIn(ExperimentalEncodingApi::class)
+    // No IRK means every advert is discarded and the lid is invisible. The key
+    // only arrives over AACP, so ask again rather than wait for a restart.
+    private fun requestMissingProximityKeys() {
+        val now = System.currentTimeMillis()
+        if (now - lastKeyRequestMs < KEY_REQUEST_INTERVAL_MS) return
+        lastKeyRequestMs = now
+        Log.w(TAG, "No IRK stored, ignoring adverts; re-requesting proximity keys")
+        airPodsStatusListener?.onProximityKeysMissing()
+    }
+
     private fun getIrkFromPreferences(): ByteArray? {
         val irkBase64 = sharedPreferences.getString(AACPManager.Companion.ProximityKeyType.IRK.name, null)
         return if (irkBase64 != null) {
@@ -512,5 +528,6 @@ class BLEManager(private val context: Context) {
         // the connect card while the case is sitting open.
         private const val LID_CLOSE_TIMEOUT_MS = 4000L
         private const val LID_CHECK_INTERVAL_MS = 1000L
+        private const val KEY_REQUEST_INTERVAL_MS = 15000L
     }
 }

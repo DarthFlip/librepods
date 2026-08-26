@@ -242,6 +242,14 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     private val bleStatusListener = object : BLEManager.AirPodsStatusListener {
+        override fun onProximityKeysMissing() {
+            if (BluetoothConnectionManager.aacpSocket?.isConnected != true) return
+            aacpManager.sendRequestProximityKeys(
+                (AACPManager.Companion.ProximityKeyType.IRK.value +
+                    AACPManager.Companion.ProximityKeyType.ENC_KEY.value).toByte()
+            )
+        }
+
         @SuppressLint("NewApi")
         override fun onDeviceStatusChanged(
             device: BLEManager.AirPodsStatus, previousStatus: BLEManager.AirPodsStatus?
