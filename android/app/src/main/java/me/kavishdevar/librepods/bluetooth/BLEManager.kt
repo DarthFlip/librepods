@@ -525,12 +525,7 @@ class BLEManager(private val context: Context) {
         private const val TAG = "AirPodsBLE"
         private const val CLEANUP_INTERVAL_MS = 10000L
         private const val STALE_DEVICE_TIMEOUT_MS = 15000L
-        // Silence long enough to call the lid shut. The case stops advertising
-        // the instant it closes, so this is inferred, never received. Held well
-        // above the advertising gap we can see under BT/WiFi contention: too
-        // short and a dropped burst reads as a close, which re-arms and reshows
-        // the connect card while the case is sitting open.
-        private const val LID_CLOSE_TIMEOUT_MS = 4000L
+        private const val LID_CLOSE_TIMEOUT_MS = 2500L
         private const val LID_CHECK_INTERVAL_MS = 1000L
         private const val KEY_REQUEST_INTERVAL_MS = 15000L
     }
