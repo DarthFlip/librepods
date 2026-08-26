@@ -309,6 +309,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 )
                 sendBatteryBroadcast()
             } else {
+                // Re-arm: the card belongs to a lid-open, not to a pairing
+                // session. popupShown otherwise only clears on disconnect.
+                popupShown = false
                 Log.d(TAG, "Lid closed")
             }
         }

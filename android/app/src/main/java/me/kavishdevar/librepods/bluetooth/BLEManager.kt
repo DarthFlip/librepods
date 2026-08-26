@@ -114,8 +114,17 @@ class BLEManager(private val context: Context) {
     private val cleanupRunnable = object : Runnable {
         override fun run() {
             cleanupStaleDevices()
-            checkLidStateTimeout()
             cleanupHandler.postDelayed(this, CLEANUP_INTERVAL_MS)
+        }
+    }
+
+    // The lid-close timeout is 2.5s, so evaluating it on the 10s stale sweep
+    // meant a reopen inside ~10s saw no state change and fired nothing.
+    private val lidCheckHandler = Handler(Looper.getMainLooper())
+    private val lidCheckRunnable = object : Runnable {
+        override fun run() {
+            checkLidStateTimeout()
+            lidCheckHandler.postDelayed(this, LID_CHECK_INTERVAL_MS)
         }
     }
 
@@ -190,6 +199,8 @@ class BLEManager(private val context: Context) {
             Log.d(TAG, "BLE scanner started successfully")
 
             cleanupHandler.postDelayed(cleanupRunnable, CLEANUP_INTERVAL_MS)
+            lidCheckHandler.removeCallbacks(lidCheckRunnable)
+            lidCheckHandler.postDelayed(lidCheckRunnable, LID_CHECK_INTERVAL_MS)
         } catch (t: Throwable) {
             Log.e(TAG, "Error starting BLE scanner", t)
         }
@@ -205,6 +216,7 @@ class BLEManager(private val context: Context) {
             }
 
             cleanupHandler.removeCallbacks(cleanupRunnable)
+            lidCheckHandler.removeCallbacks(lidCheckRunnable)
         } catch (t: Throwable) {
             Log.e(TAG, "Error stopping BLE scanner", t)
         }
@@ -494,5 +506,6 @@ class BLEManager(private val context: Context) {
         private const val CLEANUP_INTERVAL_MS = 10000L
         private const val STALE_DEVICE_TIMEOUT_MS = 15000L
         private const val LID_CLOSE_TIMEOUT_MS = 2500L
+        private const val LID_CHECK_INTERVAL_MS = 1000L
     }
 }
