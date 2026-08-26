@@ -299,6 +299,10 @@ class BLEManager(private val context: Context) {
                 parseProximityMessage(address, manufacturerData)
             }
 
+            if (Log.isLoggable(TAG, Log.VERBOSE)) {
+                Log.v(TAG, "advert $address lid=${parsedStatus.lidOpen} tracked=$currentGlobalLidState")
+            }
+
             val previousStatus = deviceStatusMap[address]
             deviceStatusMap[address] = parsedStatus
 

@@ -1671,6 +1671,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     var popupShown = false
     fun showPopup(service: Service, name: String) {
         if (!sharedPreferences.getBoolean("show_bottom_sheet_popup", true)) {
+            Log.d(TAG, "Connect card suppressed: show_bottom_sheet_popup is off")
             return
         }
         if (!Settings.canDrawOverlays(service)) {
@@ -1678,6 +1679,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             return
         }
         if (popupShown) {
+            Log.d(TAG, "Connect card already up; a lid close or a disconnect re-arms it")
             return
         }
         val popupWindow = PopupWindow(service.applicationContext)
