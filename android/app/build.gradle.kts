@@ -1,6 +1,6 @@
 import java.util.Properties
 
-val appVersionName = "1.0.0-rc9"
+val appVersionName = "1.0.0-rc10"
 
 plugins {
     alias(libs.plugins.android.application)
@@ -49,7 +49,7 @@ android {
     defaultConfig {
         applicationId = "me.kavishdevar.librepods"
         targetSdk = 37
-        versionCode = 74
+        versionCode = 75
         versionName = appVersionName
     }
     buildTypes {
@@ -86,11 +86,15 @@ android {
             dimension = "env"
             buildConfigField("Boolean", "PLAY_BUILD", "false")
             buildConfigField("Boolean", "PLATFORM_AAP_FIX", "true")
+            // Platform build: the OS grants this app's runtime permissions at first boot,
+            // so the onboarding carousel has nothing left to ask for.
+            buildConfigField("Boolean", "PLATFORM_PREGRANTED", "true")
         }
         create("play") {
             dimension = "env"
             buildConfigField("Boolean", "PLAY_BUILD", "true")
             buildConfigField("Boolean", "PLATFORM_AAP_FIX", "false")
+            buildConfigField("Boolean", "PLATFORM_PREGRANTED", "false")
             versionNameSuffix = "-play"
             minSdk = 36
         }

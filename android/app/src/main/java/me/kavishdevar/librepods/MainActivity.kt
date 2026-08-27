@@ -179,10 +179,14 @@ fun Main() {
         }
     }
 
-    val onboardingComplete = sharedPreferences.getBoolean("onboarding_complete", false)
+    // On the platform build the OS pre-grants every runtime permission, so the onboarding
+    // carousel is three pages of nothing the user can act on. Open on the device screen.
+    val onboardingComplete = BuildConfig.PLATFORM_PREGRANTED ||
+            sharedPreferences.getBoolean("onboarding_complete", false)
 
     val releaseNotesShownPrefKey = "release_notes_shown_${BuildConfig.VERSION_NAME.removeSuffix("-debug").removeSuffix("-play")}"
-    val releaseNotesShown = sharedPreferences.getBoolean(releaseNotesShownPrefKey, false)
+    val releaseNotesShown = BuildConfig.PLATFORM_PREGRANTED ||
+            sharedPreferences.getBoolean(releaseNotesShownPrefKey, false)
 
     fun bindService() {
         context.startForegroundService(Intent(context, AirPodsService::class.java))
