@@ -61,9 +61,15 @@ class BLEManager(private val context: Context) {
         val connectionState: String = "Unknown"
     )
 
+    // The scan is paused while the screen is off, so the newest entry can be old.
     fun getMostRecentStatus(): AirPodsStatus? {
+        val staleCutoff = System.currentTimeMillis() - STALE_DEVICE_TIMEOUT_MS
         return deviceStatusMap.values.maxByOrNull { it.lastSeen }
+            ?.takeIf { it.lastSeen >= staleCutoff }
     }
+
+    val isScanning: Boolean
+        get() = mScanCallback != null
 
     interface AirPodsStatusListener {
         fun onDeviceStatusChanged(device: AirPodsStatus, previousStatus: AirPodsStatus?)
@@ -139,9 +145,15 @@ class BLEManager(private val context: Context) {
             }
 
             if (mBluetoothLeScanner != null && mScanCallback != null) {
-                mBluetoothLeScanner?.stopScan(mScanCallback)
+                val previous = mScanCallback
                 mScanCallback = null
+                try {
+                    mBluetoothLeScanner?.stopScan(previous)
+                } catch (t: Throwable) {
+                    Log.d(TAG, "Previous scan was already gone: ${t.message}")
+                }
             }
+            cleanupHandler.removeCallbacks(cleanupRunnable)
 
             if (!btAdapter.isEnabled) {
                 Log.d(TAG, "Bluetooth is disabled")
@@ -200,13 +212,15 @@ class BLEManager(private val context: Context) {
     @SuppressLint("MissingPermission")
     fun stopScanning() {
         try {
-            if (mBluetoothLeScanner != null && mScanCallback != null) {
-                Log.d(TAG, "Stopping BLE scanner")
-                mBluetoothLeScanner?.stopScan(mScanCallback)
-                mScanCallback = null
-            }
-
             cleanupHandler.removeCallbacks(cleanupRunnable)
+            // Clear the callback first: stopScan throws once Bluetooth is off, and a
+            // callback left behind would make the next start think a scan is running.
+            val callback = mScanCallback
+            mScanCallback = null
+            if (mBluetoothLeScanner != null && callback != null) {
+                Log.d(TAG, "Stopping BLE scanner")
+                mBluetoothLeScanner?.stopScan(callback)
+            }
         } catch (t: Throwable) {
             Log.e(TAG, "Error stopping BLE scanner", t)
         }
