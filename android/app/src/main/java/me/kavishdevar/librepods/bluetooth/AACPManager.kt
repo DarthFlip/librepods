@@ -1272,7 +1272,8 @@ class AACPManager {
     fun disconnected() {
         Log.d(TAG, "Disconnected, clearing state")
         controlCommandStatusList.clear()
-        controlCommandListeners.clear()
+        // Listeners are not cleared: the UI registers them once per service bind and would never
+        // hear another listening-mode change after a reconnect. Their owners unregister them.
         owns = false
         oldConnectedDevices = listOf()
         connectedDevices = listOf()

@@ -171,7 +171,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         var conversationalAwarenessPauseMusic: Boolean = false,
         var showPhoneBatteryInWidget: Boolean = true,
         var relativeConversationalAwarenessVolume: Boolean = true,
-        var headGestures: Boolean = true,
+        var headGestures: Boolean = false,
         var disconnectWhenNotWearing: Boolean = false,
         var conversationalAwarenessVolume: Int = 43,
         var qsClickBehavior: String = "cycle",
@@ -240,6 +240,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     lateinit var bleManager: BLEManager
 
     companion object {
+        const val ACTION_CONNECTION_NOTIFICATION_DISMISSED =
+            "me.kavishdevar.librepods.CONNECTION_NOTIFICATION_DISMISSED"
+
         init {
             System.loadLibrary("bluetooth_socket")
         }
@@ -476,7 +479,13 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 if (!contains("loud_sound_reduction")) putBoolean("loud_sound_reduction", true)
                 if (!contains("long_press_off")) putBoolean("long_press_off", false)
                 if (!contains("volume_control")) putBoolean("volume_control", true)
-                if (!contains("head_gestures")) putBoolean("head_gestures", true)
+                // Head gestures are opt-in: a head movement can answer or reject a call without
+                // the user knowing why. Earlier builds wrote "true" on first run, so turn it off
+                // once on upgrade; after that the user's own choice sticks.
+                if (!contains("head_gestures_default_off_migrated")) {
+                    putBoolean("head_gestures", false)
+                    putBoolean("head_gestures_default_off_migrated", true)
+                }
                 if (!contains("disconnect_when_not_wearing")) putBoolean(
                     "disconnect_when_not_wearing", false
                 )
@@ -613,6 +622,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             override fun onCallStateChanged(state: Int) {
                 when (state) {
                     TelephonyManager.CALL_STATE_RINGING -> {
+                        isRinging = true
                         val leAvailableForAudio =
                             bleManager.getMostRecentStatus()?.isLeftInEar == true || bleManager.getMostRecentStatus()?.isRightInEar == true
 //                        if ((CrossDevice.isAvailable && !isConnectedLocally && earDetectionNotification.status.contains(0x00)) || leAvailableForAudio) CoroutineScope(Dispatchers.IO).launch {
@@ -634,10 +644,17 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             takeOver("call")
                         }
                         isInCall = true
+                        // The call was answered some other way: a later head shake must not
+                        // reach rejectCall(), which would hang up the live call.
+                        isRinging = false
+                        handleIncomingCallOnceConnected = false
+                        gestureDetector?.stopDetection()
                     }
 
                     TelephonyManager.CALL_STATE_IDLE -> {
                         isInCall = false
+                        isRinging = false
+                        handleIncomingCallOnceConnected = false
                         gestureDetector?.stopDetection()
                     }
                 }
@@ -1436,7 +1453,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             relativeConversationalAwarenessVolume = sharedPreferences.getBoolean(
                 "relative_conversational_awareness_volume", true
             ),
-            headGestures = sharedPreferences.getBoolean("head_gestures", true),
+            headGestures = sharedPreferences.getBoolean("head_gestures", false),
             disconnectWhenNotWearing = sharedPreferences.getBoolean(
                 "disconnect_when_not_wearing", false
             ),
@@ -1552,7 +1569,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             "relative_conversational_awareness_volume" -> config.relativeConversationalAwarenessVolume =
                 preferences.getBoolean(key, true)
 
-            "head_gestures" -> config.headGestures = preferences.getBoolean(key, true)
+            "head_gestures" -> config.headGestures = preferences.getBoolean(key, false)
             "disconnect_when_not_wearing" -> config.disconnectWhenNotWearing =
                 preferences.getBoolean(key, false)
 
@@ -1716,6 +1733,10 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     private var gestureDetector: GestureDetector? = null
     private var isInCall = false
+    // Head-gesture answer/reject may only act while a call is still ringing.
+    @Volatile private var isRinging = false
+    // Set when the user swipes away the connected notification; reset on disconnect.
+    @Volatile private var connectionNotificationDismissed = false
     private var callNumber: String? = null
 
     private fun initGestureDetector() {
@@ -2120,10 +2141,18 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        if (!connected) {
+            // A dismissal lasts until the next connection.
+            connectionNotificationDismissed = false
+        }
         if (BluetoothConnectionManager.aacpSocket == null) {
+            // disconnectAirPods() nulls the socket before calling here; still clear the
+            // connected notification or it stays up with stale battery levels.
+            if (!connected) notificationManager.cancel(2)
             return
         }
         if (BluetoothConnectionManager.aacpSocket?.isConnected == true) {
+            if (connectionNotificationDismissed) return
             val updatedNotificationBuilder =
                 NotificationCompat.Builder(this, "airpods_connection_status")
                     .setSmallIcon(R.drawable.airpods)
@@ -2153,7 +2182,16 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             }
                         } ?: ""
                     }""").setContentIntent(pendingIntent).setCategory(Notification.CATEGORY_STATUS)
-                    .setPriority(NotificationCompat.PRIORITY_LOW).setOngoing(true)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    // Swipeable, and battery updates re-post it silently.
+                    .setOnlyAlertOnce(true)
+                    .setDeleteIntent(
+                        PendingIntent.getService(
+                            this, 1, Intent(this, AirPodsService::class.java).apply {
+                                action = ACTION_CONNECTION_NOTIFICATION_DISMISSED
+                            }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                    )
 
             if (disconnectedBecauseReversed) {
                 updatedNotificationBuilder.addAction(
@@ -2182,6 +2220,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             initGestureDetector()
             startHeadTracking()
             gestureDetector?.startDetection { accepted ->
+                if (!isRinging) {
+                    Log.d(TAG, "Ignoring head gesture: call is no longer ringing")
+                    handleIncomingCallOnceConnected = false
+                    return@startDetection
+                }
                 if (accepted) {
                     answerCall()
                     handleIncomingCallOnceConnected = false
@@ -2238,6 +2281,13 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val telecomManager = getSystemService(TELECOM_SERVICE) as TelecomManager
+                // endCall() hangs up the active call when nothing is ringing, so only reject
+                // while a call is still ringing. TelecomManager.isRinging is not in the public
+                // SDK, so this uses the state the telephony callback above keeps.
+                if (!isRinging) {
+                    Log.d(TAG, "Not rejecting: no call is ringing")
+                    return
+                }
                 if (checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED) {
                     telecomManager.endCall() // TODO: Switch to InCallService (needs CDM association)
                 }
@@ -2542,6 +2592,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     putExtra("device", seen)
                 })
             }
+        }
+
+        if (intent?.action == ACTION_CONNECTION_NOTIFICATION_DISMISSED) {
+            Log.d(TAG, "connection notification dismissed, hiding it until the next connection")
+            connectionNotificationDismissed = true
         }
 
         stopIfIdle()
@@ -3253,6 +3308,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             e.printStackTrace()
         }
         destroyed = true
+        // The battery notification is not tied to the foreground state; do not leave it
+        // behind with nothing running to update or clear it.
+        getSystemService(NotificationManager::class.java).cancel(2)
         try {
             synchronized(bleManager) { bleManager.stopScanning() }
         } catch (e: Exception) {
