@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Megalife: text that upstream hardcodes in English, moved here so it can be translated. -->
+<resources>
+    <string name="ml_notif_channel_background">Servicio en segundo plano</string>
+    <string name="ml_notif_channel_connection">Conexión de los AirPods</string>
+    <string name="ml_notif_channel_failure">Problemas de conexión con los AirPods</string>
+    <string name="ml_notif_channel_failure_desc">Problemas al abrir la conexión de datos con los AirPods</string>
+    <string name="ml_notif_background_title">El servicio de AirPods está activo</string>
+    <string name="ml_notif_background_text">Toca para desactivar esta notificación.</string>
+    <string name="ml_notif_battery_left">I: %1$s</string>
+    <string name="ml_notif_battery_right">D: %1$s</string>
+    <string name="ml_notif_battery_case">Estuche: %1$s</string>
+    <string name="ml_notif_reconnect">Reconectar</string>
+    <string name="ml_toast_call_answered">Llamada contestada con un gesto de cabeza</string>
+    <string name="ml_toast_call_answer_failed">No se pudo contestar la llamada: %1$s</string>
+    <string name="ml_toast_call_rejected">Llamada rechazada con un gesto de cabeza</string>
+    <string name="ml_toast_call_reject_failed">No se pudo rechazar la llamada: %1$s</string>
+    <string name="ml_toast_socket_failed">No se pudo conectar con los AirPods: %1$s</string>
+    <string name="ml_toast_socket_timeout">No se pudo conectar con los AirPods: tiempo de espera agotado.</string>
+    <string name="ml_tile_label">Control de ruido</string>
+    <string name="ml_tile_no_noise_control">Sin control de ruido</string>
+    <string name="ml_tile_disconnected">Desconectado</string>
+    <string name="ml_qs_conversational_awareness">Detección de\nConversación</string>
+    <string name="ml_loading">Cargando…</string>
+    <string name="ml_eq_low">Graves</string>
+    <string name="ml_eq_mid">Medios</string>
+    <string name="ml_eq_high">Agudos</string>
+    <string name="ml_hearing_aid_enable_title">Activar audífono</string>
+    <string name="ml_hearing_aid_enable_message">Activar el audífono desactivará la adaptación de auriculares y el modo de transparencia personalizado.</string>
+    <string name="ml_enable">Activar</string>
+    <string name="ml_cancel">Cancelar</string>
+    <string name="ml_head_tracking_horizontal">Horizontal</string>
+    <string name="ml_head_tracking_vertical">Vertical</string>
+    <string name="ml_ts_log_saved">Registro guardado</string>
+    <string name="ml_ts_total_logs">Registros en total: %1$d</string>
+    <string name="ml_delete_all">Eliminar todo</string>
+    <string name="ml_ts_open_xposed">Abrir ajustes de Xposed</string>
+    <string name="ml_continue">Continuar</string>
+    <string name="ml_ts_stop_collection">Detener la recopilación</string>
+    <string name="ml_share">Compartir</string>
+    <string name="ml_save">Guardar</string>
+    <string name="ml_done">Listo</string>
+    <string name="ml_ts_delete_log_title">Eliminar archivo de registro</string>
+    <string name="ml_ts_delete_log_message">¿Eliminar este archivo de registro? Esta acción no se puede deshacer.</string>
+    <string name="ml_delete">Eliminar</string>
+    <string name="ml_ts_delete_all_title">Eliminar todos los registros</string>
+    <string name="ml_ts_delete_all_message">¿Eliminar todos los archivos de registro? Esta acción no se puede deshacer y eliminará %1$d archivos de registro.</string>
+</resources>

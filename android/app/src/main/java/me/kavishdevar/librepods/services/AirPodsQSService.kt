@@ -222,7 +222,7 @@ class AirPodsQSService : TileService() {
             // Showing modes here would be a lie: the buds drop the command.
             tile.state = Tile.STATE_UNAVAILABLE
             tile.label = deviceName
-            tile.subtitle = "No noise control"
+            tile.subtitle = getString(R.string.ml_tile_no_noise_control)
             tile.icon = Icon.createWithResource(this, R.drawable.airpods)
         } else if (isAirPodsConnected) {
             tile.state = Tile.STATE_ACTIVE
@@ -232,7 +232,7 @@ class AirPodsQSService : TileService() {
         } else {
             tile.state = Tile.STATE_UNAVAILABLE
             tile.label = "AirPods"
-            tile.subtitle = "Disconnected"
+            tile.subtitle = getString(R.string.ml_tile_disconnected)
             tile.icon = Icon.createWithResource(this, R.drawable.airpods)
         }
 

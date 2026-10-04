@@ -176,7 +176,7 @@ fun TroubleshootingScreen() {
                         outputStream.write(logContent.toByteArray())
                     }
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Log saved successfully", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.ml_ts_log_saved), Toast.LENGTH_SHORT).show()
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
@@ -276,7 +276,7 @@ fun TroubleshootingScreen() {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Total Logs: ${savedLogs.size}",
+                            text = stringResource(R.string.ml_ts_total_logs, savedLogs.size),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium,
                             color = textColor
@@ -289,7 +289,7 @@ fun TroubleshootingScreen() {
                                     contentColor = MaterialTheme.colorScheme.error
                                 )
                             ) {
-                                Text("Delete All")
+                                Text(stringResource(R.string.ml_delete_all))
                             }
                         }
                     }
@@ -423,7 +423,7 @@ fun TroubleshootingScreen() {
                                         contentColor = textColor
                                     )
                                 ) {
-                                    Text("Open Xposed Settings")
+                                    Text(stringResource(R.string.ml_ts_open_xposed))
                                 }
                             }
 
@@ -505,7 +505,7 @@ fun TroubleshootingScreen() {
                                         contentColor = textColor
                                     )
                                 ) {
-                                    Text("Continue")
+                                    Text(stringResource(R.string.ml_continue))
                                 }
                             }
 
@@ -559,7 +559,7 @@ fun TroubleshootingScreen() {
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                         ) {
-                                            Text("Stop Collection")
+                                            Text(stringResource(R.string.ml_ts_stop_collection))
                                         }
                                     }
                                 }
@@ -607,7 +607,7 @@ fun TroubleshootingScreen() {
                                             contentDescription = "Share"
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Share")
+                                        Text(stringResource(R.string.ml_share))
                                     }
 
                                     Spacer(modifier = Modifier.width(16.dp))
@@ -632,7 +632,7 @@ fun TroubleshootingScreen() {
                                             contentDescription = "Save"
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Save")
+                                        Text(stringResource(R.string.ml_save))
                                     }
                                 }
 
@@ -650,7 +650,7 @@ fun TroubleshootingScreen() {
                                         contentColor = textColor
                                     )
                                 ) {
-                                    Text("Done")
+                                    Text(stringResource(R.string.ml_done))
                                 }
                             }
                         }
@@ -661,9 +661,9 @@ fun TroubleshootingScreen() {
             if (showDeleteDialog && selectedLogFile != null) {
                 AlertDialog(
                     onDismissRequest = { showDeleteDialog = false },
-                    title = { Text("Delete Log File") },
+                    title = { Text(stringResource(R.string.ml_ts_delete_log_title)) },
                     text = {
-                        Text("Are you sure you want to delete this log file? This action cannot be undone.")
+                        Text(stringResource(R.string.ml_ts_delete_log_message))
                     },
                     confirmButton = {
                         TextButton(
@@ -688,12 +688,12 @@ fun TroubleshootingScreen() {
                                 showDeleteDialog = false
                             }
                         ) {
-                            Text("Delete", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.ml_delete), color = MaterialTheme.colorScheme.error)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { showDeleteDialog = false }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.ml_cancel))
                         }
                     }
                 )
@@ -702,9 +702,9 @@ fun TroubleshootingScreen() {
             if (showDeleteAllDialog) {
                 AlertDialog(
                     onDismissRequest = { showDeleteAllDialog = false },
-                    title = { Text("Delete All Logs") },
+                    title = { Text(stringResource(R.string.ml_ts_delete_all_title)) },
                     text = {
-                        Text("Are you sure you want to delete all log files? This action cannot be undone and will remove ${savedLogs.size} log files.")
+                        Text(stringResource(R.string.ml_ts_delete_all_message, savedLogs.size))
                     },
                     confirmButton = {
                         TextButton(
@@ -736,12 +736,12 @@ fun TroubleshootingScreen() {
                                 showDeleteAllDialog = false
                             }
                         ) {
-                            Text("Delete All", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.ml_delete_all), color = MaterialTheme.colorScheme.error)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { showDeleteAllDialog = false }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.ml_cancel))
                         }
                     }
                 )
@@ -883,7 +883,7 @@ fun TroubleshootingScreen() {
                                 contentDescription = "Share"
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Share")
+                            Text(stringResource(R.string.ml_share))
                         }
 
                         Button(
@@ -904,7 +904,7 @@ fun TroubleshootingScreen() {
                                 contentDescription = "Save"
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Save")
+                            Text(stringResource(R.string.ml_save))
                         }
                     }
                 }

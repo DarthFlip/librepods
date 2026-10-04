@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Megalife: text that upstream hardcodes in English, moved here so it can be translated. -->
+<resources>
+    <string name="ml_notif_channel_background">Background service</string>
+    <string name="ml_notif_channel_connection">AirPods connection</string>
+    <string name="ml_notif_channel_failure">AirPods connection problems</string>
+    <string name="ml_notif_channel_failure_desc">Problems opening the AirPods data connection</string>
+    <string name="ml_notif_background_title">AirPods service is running</string>
+    <string name="ml_notif_background_text">Tap to turn this notification off.</string>
+    <string name="ml_notif_battery_left">L: %1$s</string>
+    <string name="ml_notif_battery_right">R: %1$s</string>
+    <string name="ml_notif_battery_case">Case: %1$s</string>
+    <string name="ml_notif_reconnect">Reconnect</string>
+    <string name="ml_toast_call_answered">Call answered with a head gesture</string>
+    <string name="ml_toast_call_answer_failed">Could not answer the call: %1$s</string>
+    <string name="ml_toast_call_rejected">Call rejected with a head gesture</string>
+    <string name="ml_toast_call_reject_failed">Could not reject the call: %1$s</string>
+    <string name="ml_toast_socket_failed">Could not connect to the AirPods: %1$s</string>
+    <string name="ml_toast_socket_timeout">Could not connect to the AirPods: timed out.</string>
+    <string name="ml_tile_label">Noise control</string>
+    <string name="ml_tile_no_noise_control">No noise control</string>
+    <string name="ml_tile_disconnected">Disconnected</string>
+    <string name="ml_qs_conversational_awareness">Conversational\nAwareness</string>
+    <string name="ml_loading">Loading…</string>
+    <string name="ml_eq_low">Low</string>
+    <string name="ml_eq_mid">Mid</string>
+    <string name="ml_eq_high">High</string>
+    <string name="ml_hearing_aid_enable_title">Enable Hearing Aid</string>
+    <string name="ml_hearing_aid_enable_message">Enabling Hearing Aid will disable Headphone Accommodation and Customized Transparency Mode.</string>
+    <string name="ml_enable">Enable</string>
+    <string name="ml_cancel">Cancel</string>
+    <string name="ml_head_tracking_horizontal">Horizontal</string>
+    <string name="ml_head_tracking_vertical">Vertical</string>
+    <string name="ml_ts_log_saved">Log saved</string>
+    <string name="ml_ts_total_logs">Total logs: %1$d</string>
+    <string name="ml_delete_all">Delete all</string>
+    <string name="ml_ts_open_xposed">Open Xposed settings</string>
+    <string name="ml_continue">Continue</string>
+    <string name="ml_ts_stop_collection">Stop collection</string>
+    <string name="ml_share">Share</string>
+    <string name="ml_save">Save</string>
+    <string name="ml_done">Done</string>
+    <string name="ml_ts_delete_log_title">Delete log file</string>
+    <string name="ml_ts_delete_log_message">Delete this log file? This cannot be undone.</string>
+    <string name="ml_delete">Delete</string>
+    <string name="ml_ts_delete_all_title">Delete all logs</string>
+    <string name="ml_ts_delete_all_message">Delete all log files? This cannot be undone and will remove %1$d log files.</string>
+</resources>

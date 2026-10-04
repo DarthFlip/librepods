@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Megalife: text that upstream hardcodes in English, moved here so it can be translated. -->
+<resources>
+    <string name="ml_notif_channel_background">הינטערגרונט־דינסט</string>
+    <string name="ml_notif_channel_connection">AirPods פֿאַרבינדונג</string>
+    <string name="ml_notif_channel_failure">פּראָבלעמען מיט דער AirPods פֿאַרבינדונג</string>
+    <string name="ml_notif_channel_failure_desc">פּראָבלעמען בײַם עפֿענען די דאַטן־פֿאַרבינדונג צו די AirPods</string>
+    <string name="ml_notif_background_title">דער AirPods דינסט לויפֿט</string>
+    <string name="ml_notif_background_text">דריקט צו אויסלעשן די דאָזיקע מעלדונג.</string>
+    <string name="ml_notif_battery_left">לינקס: %1$s</string>
+    <string name="ml_notif_battery_right">רעכטס: %1$s</string>
+    <string name="ml_notif_battery_case">פֿוטערל: %1$s</string>
+    <string name="ml_notif_reconnect">ווידער פֿאַרבינדן</string>
+    <string name="ml_toast_call_answered">דער רוף איז געענטפֿערט מיט אַ קאָפּ־זשעסט</string>
+    <string name="ml_toast_call_answer_failed">מען האָט נישט געקענט ענטפֿערן דעם רוף: %1$s</string>
+    <string name="ml_toast_call_rejected">דער רוף איז אָפּגעוואָרפֿן מיט אַ קאָפּ־זשעסט</string>
+    <string name="ml_toast_call_reject_failed">מען האָט נישט געקענט אָפּוואַרפֿן דעם רוף: %1$s</string>
+    <string name="ml_toast_socket_failed">מען האָט נישט געקענט פֿאַרבינדן צו די AirPods: %1$s</string>
+    <string name="ml_toast_socket_timeout">מען האָט נישט געקענט פֿאַרבינדן צו די AirPods: די צײַט איז אויסגעגאַנגען.</string>
+    <string name="ml_tile_label">הער־מאָדע</string>
+    <string name="ml_tile_no_noise_control">קיין הער־מאָדעס נישט</string>
+    <string name="ml_tile_disconnected">אָפּגעטרענט</string>
+    <string name="ml_qs_conversational_awareness">שמועס־\nדערקענונג</string>
+    <string name="ml_loading">עס לאָדט…</string>
+    <string name="ml_eq_low">נידעריק</string>
+    <string name="ml_eq_mid">מיטל</string>
+    <string name="ml_eq_high">הויך</string>
+    <string name="ml_hearing_aid_enable_title">אָנשטעלן הער־אַפּאַראַט</string>
+    <string name="ml_hearing_aid_enable_message">אָנשטעלן דעם הער־אַפּאַראַט וועט אָפּשטעלן די קאָפּהערער־צופּאַסונג און דעם צוגעפּאַסטן דורכהער־מאָדע.</string>
+    <string name="ml_enable">אָנשטעלן</string>
+    <string name="ml_cancel">אָפּזאָגן</string>
+    <string name="ml_head_tracking_horizontal">האָריזאָנטאַל</string>
+    <string name="ml_head_tracking_vertical">ווערטיקאַל</string>
+    <string name="ml_ts_log_saved">דער זשורנאַל איז אָפּגעהיט</string>
+    <string name="ml_ts_total_logs">סך־הכּל זשורנאַלן: %1$d</string>
+    <string name="ml_delete_all">אויסמעקן אַלץ</string>
+    <string name="ml_ts_open_xposed">עפֿענען Xposed איינשטעלונגען</string>
+    <string name="ml_continue">ווײַטער</string>
+    <string name="ml_ts_stop_collection">אָפּשטעלן דאָס זאַמלען</string>
+    <string name="ml_share">טיילן</string>
+    <string name="ml_save">אָפּהיטן</string>
+    <string name="ml_done">פֿאַרטיק</string>
+    <string name="ml_ts_delete_log_title">אויסמעקן זשורנאַל־טעקע</string>
+    <string name="ml_ts_delete_log_message">אויסמעקן די זשורנאַל־טעקע? מען קען דאָס נישט צוריקציִען.</string>
+    <string name="ml_delete">אויסמעקן</string>
+    <string name="ml_ts_delete_all_title">אויסמעקן אַלע זשורנאַלן</string>
+    <string name="ml_ts_delete_all_message">אויסמעקן אַלע זשורנאַל־טעקעס? מען קען דאָס נישט צוריקציִען, און %1$d זשורנאַל־טעקעס וועלן אַוועקגענומען ווערן.</string>
+</resources>
