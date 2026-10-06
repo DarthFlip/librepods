@@ -2111,6 +2111,18 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         updateBatteryWidget()
         sendBatteryBroadcast()
         sendBatteryNotification()
+        // Without the lid scan the card has no advert to wait for; the first battery reading
+        // over the AAP channel is the moment the AirPods are ready, so show it then. On lid
+        // open the AirPods connect by themselves, which lands here within a second.
+        if (!LID_SCAN && !popupShown &&
+            BluetoothConnectionManager.aacpSocket?.isConnected == true &&
+            getSystemService(PowerManager::class.java).isInteractive
+        ) {
+            // Battery arrives on the socket reader thread; the card animates, so main thread.
+            Handler(Looper.getMainLooper()).post {
+                showPopup(this, sharedPreferences.getString("name", "AirPods") ?: "AirPods")
+            }
+        }
     }
 
     fun updateNoiseControlWidget() {
