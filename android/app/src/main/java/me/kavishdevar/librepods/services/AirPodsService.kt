@@ -140,6 +140,15 @@ private const val TAG = "AirPodsService"
 
 const val ACTION_AIRPODS_SEEN = "me.kavishdevar.librepods.AIRPODS_SEEN"
 
+/**
+ * Whether to scan for the case lid while the AirPods are bonded but not connected. Off on
+ * this product: the scan needs the service alive, and a live service means a notification
+ * in the shade for as long as the AirPods sit in their case. Without it the service runs
+ * only while the AirPods are connected, and nothing shows otherwise. The cost is the
+ * connect card on lid open and the in-case battery readout before the AirPods connect.
+ */
+const val LID_SCAN = false
+
 object ServiceManager {
     private var service: AirPodsService? = null
 
@@ -728,6 +737,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
                 } else if (intent?.action == AirPodsNotifications.AIRPODS_DISCONNECTED) {
                     device = null
+                    if (!LID_SCAN) scheduleIdleStop()
 //                    isConnectedLocally = false
                     popupShown = false
                     updateNotificationContent(false)
@@ -847,6 +857,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private var screenReceiver: BroadcastReceiver? = null
 
     private val connectInFlight = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val IDLE_GRACE_MS = 15_000L
     @Volatile
     private var destroyed = false
     private var showIslandReceiver: BroadcastReceiver? = null
@@ -861,7 +872,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             // Decide inside the lock: two calls racing on a quick screen off/on must not
             // apply their answers in the wrong order.
             synchronized(bleManager) {
-                val wanted = !destroyed &&
+                val wanted = LID_SCAN && !destroyed &&
                     getSystemService(PowerManager::class.java).isInteractive &&
                     AirPodsPresence.hasBonded(this@AirPodsService)
                 if (wanted && !bleManager.isScanning) {
@@ -879,11 +890,40 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
      * it unbinds.
      */
     fun stopIfIdle() {
-        if (AirPodsPresence.hasBonded(this)) return
+        if (AirPodsPresence.hasBonded(this)) {
+            if (!LID_SCAN) scheduleIdleStop()
+            return
+        }
         Log.d(TAG, "No bonded AirPods or Bluetooth is off; stopping")
+        stopNow()
+    }
+
+    private fun stopNow() {
         updateScanState()
+        idleHandler.removeCallbacks(idleStop)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
+    }
+
+    private val idleHandler = Handler(Looper.getMainLooper())
+    private val idleStop = Runnable {
+        if (isServingAirPods()) return@Runnable
+        Log.d(TAG, "AirPods not connected; stopping until they are")
+        stopNow()
+    }
+
+    /** The AirPods are connected: the AAP channel is up, or the ACL is and the channel is on its way. */
+    fun isServingAirPods(): Boolean =
+        device != null || BluetoothConnectionManager.aacpSocket?.isConnected == true
+
+    /**
+     * With no lid scan there is nothing to do between connections, so after a grace period
+     * for the channel to come up (or a quick reconnect) the service stops. BootReceiver
+     * starts it again on the next connection.
+     */
+    fun scheduleIdleStop(delayMs: Long = IDLE_GRACE_MS) {
+        idleHandler.removeCallbacks(idleStop)
+        idleHandler.postDelayed(idleStop, delayMs)
     }
 
     @Suppress("unused")
@@ -2537,7 +2577,15 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 Log.d(TAG, "Received bluetooth connection broadcast: action=$action")
                 val uuid = ParcelUuid.fromString("74ec2172-0bad-4d01-8f77-997b2be0722a")
 
-                if (BluetoothDevice.ACTION_ACL_CONNECTED == action) {
+                if (BluetoothDevice.ACTION_ACL_DISCONNECTED == action) {
+                    ServiceManager.getService()?.let { service ->
+                        if (service.device?.address == bluetoothDevice.address) {
+                            // No AAP channel ever opened, so nothing else clears this.
+                            service.device = null
+                            if (!LID_SCAN) service.scheduleIdleStop()
+                        }
+                    }
+                } else if (BluetoothDevice.ACTION_ACL_CONNECTED == action) {
                     if (context != null && AirPodsPresence.isAirPods(context, bluetoothDevice)) {
                         val intent = Intent(AirPodsNotifications.AIRPODS_CONNECTION_DETECTED)
                         intent.putExtra("name", name)
@@ -3308,6 +3356,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             e.printStackTrace()
         }
         destroyed = true
+        idleHandler.removeCallbacks(idleStop)
         // The battery notification is not tied to the foreground state; do not leave it
         // behind with nothing running to update or clear it.
         getSystemService(NotificationManager::class.java).cancel(2)
