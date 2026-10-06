@@ -21,3 +21,7 @@
 #-renamesourcefileattribute SourceFile
 
 -keep class me.kavishdevar.librepods.utils.KotlinModule { *; }
+
+# Android 13's typed Parcel reads look up a cached creator's enclosing class; without these
+# attributes R8 leaves it null and the read throws. Keep them for every typed read we miss.
+-keepattributes InnerClasses,EnclosingMethod

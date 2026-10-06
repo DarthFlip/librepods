@@ -189,12 +189,10 @@ class PopupWindow(
         batteryUpdateReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 if (intent?.action == AirPodsNotifications.BATTERY_DATA) {
-                    val batteryList = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        intent.getParcelableArrayListExtra("data", Battery::class.java)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        intent.getParcelableArrayListExtra("data")
-                    }
+                    // Not the typed call: on Android 13 its cached-creator path asks for the creator's
+                    // enclosing class, which R8 strips, and throws on every broadcast after the first.
+                    @Suppress("DEPRECATION")
+                    val batteryList = intent.getParcelableArrayListExtra<Battery>("data")
                     if (batteryList != null) {
                         updateBatteryStatusFromList(batteryList)
                     }
