@@ -249,6 +249,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     lateinit var bleManager: BLEManager
 
     companion object {
+        private const val SERVICE_CHANNEL_ID = "background_service_hidden"
         const val ACTION_CONNECTION_NOTIFICATION_DISMISSED =
             "me.kavishdevar.librepods.CONNECTION_NOTIFICATION_DISMISSED"
 
@@ -1866,8 +1867,12 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     @OptIn(ExperimentalMaterial3Api::class)
     fun startForegroundNotification() {
+        // The "service is running" notification Android requires for a foreground service. Its
+        // channel starts hidden. A channel keeps the importance it was first created with, and
+        // older builds created "background_service_status" visible, so phones that had one kept
+        // showing it: use a new id and delete the old channel.
         val disconnectedNotificationChannel = NotificationChannel(
-            "background_service_status",
+            SERVICE_CHANNEL_ID,
             getString(R.string.ml_notif_channel_background),
             NotificationManager.IMPORTANCE_NONE
         )
@@ -1890,6 +1895,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
 
         val notificationManager = getSystemService(NotificationManager::class.java)
+        notificationManager.deleteNotificationChannel("background_service_status")
         notificationManager.createNotificationChannel(disconnectedNotificationChannel)
         notificationManager.createNotificationChannel(connectedNotificationChannel)
         notificationManager.createNotificationChannel(socketFailureChannel)
@@ -1897,7 +1903,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         val notificationSettingsIntent =
             Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
                 putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                putExtra(Settings.EXTRA_CHANNEL_ID, "background_service_status")
+                putExtra(Settings.EXTRA_CHANNEL_ID, SERVICE_CHANNEL_ID)
             }
         val pendingIntentNotifDisable = PendingIntent.getActivity(
             this,
@@ -1906,7 +1912,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(this, "background_service_status")
+        val notification = NotificationCompat.Builder(this, SERVICE_CHANNEL_ID)
             .setSmallIcon(R.drawable.airpods).setContentTitle(getString(R.string.ml_notif_background_title))
             .setContentText(getString(R.string.ml_notif_background_text))
             .setContentIntent(pendingIntentNotifDisable).setCategory(Notification.CATEGORY_SERVICE)
