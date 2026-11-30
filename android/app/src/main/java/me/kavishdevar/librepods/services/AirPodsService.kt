@@ -1976,53 +1976,27 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         )
     }
 
+    /**
+     * Hands left, right and case battery to the Bluetooth stack, so Settings' device details and
+     * the status bar show all three, not only the single headset level (the lower bud). Needs
+     * BLUETOOTH_PRIVILEGED, which the system image grants this priv-app; without it the stack
+     * refuses the writes, so skip them. A part the AirPods aren't reporting (the case while no
+     * bud is in it) is written as unknown (-1) rather than 0 %, so it is hidden, not shown empty.
+     */
     fun setBatteryMetadata() {
-        if (checkSelfPermission("android.permission.BLUETOOTH_PRIVILEGED") != PackageManager.PERMISSION_GRANTED) {
-            device?.let { it ->
-                SystemApisUtils.setMetadata(
-                    it,
-                    it.METADATA_UNTETHERED_CASE_BATTERY,
-                    batteryNotification.getBattery()
-                        .find { it.component == BatteryComponent.CASE }?.level.toString()
-                        .toByteArray()
-                )
-                SystemApisUtils.setMetadata(
-                    it,
-                    it.METADATA_UNTETHERED_CASE_CHARGING,
-                    (if (batteryNotification.getBattery()
-                            .find { it.component == BatteryComponent.CASE }?.status == BatteryStatus.CHARGING
-                    ) "1".toByteArray() else "0".toByteArray())
-                )
-                SystemApisUtils.setMetadata(
-                    it,
-                    it.METADATA_UNTETHERED_LEFT_BATTERY,
-                    batteryNotification.getBattery()
-                        .find { it.component == BatteryComponent.LEFT }?.level.toString()
-                        .toByteArray()
-                )
-                SystemApisUtils.setMetadata(
-                    it,
-                    it.METADATA_UNTETHERED_LEFT_CHARGING,
-                    (if (batteryNotification.getBattery()
-                            .find { it.component == BatteryComponent.LEFT }?.status == BatteryStatus.CHARGING
-                    ) "1".toByteArray() else "0".toByteArray())
-                )
-                SystemApisUtils.setMetadata(
-                    it,
-                    it.METADATA_UNTETHERED_RIGHT_BATTERY,
-                    batteryNotification.getBattery()
-                        .find { it.component == BatteryComponent.RIGHT }?.level.toString()
-                        .toByteArray()
-                )
-                SystemApisUtils.setMetadata(
-                    it,
-                    it.METADATA_UNTETHERED_RIGHT_CHARGING,
-                    (if (batteryNotification.getBattery()
-                            .find { it.component == BatteryComponent.RIGHT }?.status == BatteryStatus.CHARGING
-                    ) "1".toByteArray() else "0".toByteArray())
-                )
-            }
+        if (checkSelfPermission("android.permission.BLUETOOTH_PRIVILEGED") != PackageManager.PERMISSION_GRANTED) return
+        val btDevice = device ?: return
+        val batteries = batteryNotification.getBattery()
+        fun write(component: Int, levelKey: Int, chargingKey: Int) {
+            val battery = batteries.find { it.component == component }
+            val level = battery?.level?.takeIf { battery.status != BatteryStatus.DISCONNECTED && it > 0 } ?: -1
+            SystemApisUtils.setMetadata(btDevice, levelKey, level.toString().toByteArray())
+            SystemApisUtils.setMetadata(btDevice, chargingKey,
+                (if (battery?.status == BatteryStatus.CHARGING) "1" else "0").toByteArray())
         }
+        write(BatteryComponent.CASE, btDevice.METADATA_UNTETHERED_CASE_BATTERY, btDevice.METADATA_UNTETHERED_CASE_CHARGING)
+        write(BatteryComponent.LEFT, btDevice.METADATA_UNTETHERED_LEFT_BATTERY, btDevice.METADATA_UNTETHERED_LEFT_CHARGING)
+        write(BatteryComponent.RIGHT, btDevice.METADATA_UNTETHERED_RIGHT_BATTERY, btDevice.METADATA_UNTETHERED_RIGHT_CHARGING)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
