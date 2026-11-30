@@ -6,6 +6,14 @@ https://github.com/librepods-org/librepods/releases.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- The "AirPods service is running" notification is hidden. Its channel was meant to be
+  silent and hidden, but phones that first ran an older build kept the old, visible channel
+  (Android never lowers a channel's importance); it now uses a new hidden channel and the
+  old one is removed. The battery notification is unchanged.
+
 ## [1.0.0-rc11] - 2026-10-04 (branch `megalife-b2`, MegaLife B2)
 
 versionCode 76. Includes everything under Unreleased below.
