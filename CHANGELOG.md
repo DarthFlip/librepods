@@ -6,6 +6,15 @@ https://github.com/librepods-org/librepods/releases.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- The AirPods' case battery (and each bud's own level) shows in Settings' Bluetooth device
+  details again. The levels were only handed to Android when the app lacked the privileged
+  Bluetooth permission, which is exactly when Android refuses them; as a system app it has
+  the permission, so nothing was ever written and Android showed one level, the lower bud.
+  The case shows while at least one bud is in it; otherwise it is hidden instead of 0 %.
+
 ## [1.0.0-rc11] - 2026-10-04 (branch `megalife-b2`, MegaLife B2)
 
 versionCode 76. Includes everything under Unreleased below.
