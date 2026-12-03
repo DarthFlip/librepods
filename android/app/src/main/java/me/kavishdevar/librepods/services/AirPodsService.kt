@@ -822,6 +822,23 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         setupStemActions()
     }
 
+    /**
+     * The app offers Off (Quick Settings tile, widget, cycle) whenever the "off_listening_mode"
+     * setting is on, and that setting defaults to on. The AirPods only accept Off once their own
+     * ALLOW_OFF_OPTION is set, and they keep it from whatever phone set it last (off by default).
+     * Without this, a request for Off was answered with Transparency, and a stem hold whose cycle
+     * includes Off kept landing back on Transparency. Tell the AirPods what the app shows, on
+     * every connection, so the two always agree.
+     */
+    fun syncOffListeningMode() {
+        val allowOff = sharedPreferences.getBoolean("off_listening_mode", true)
+        val sent = aacpManager.sendControlCommand(
+            AACPManager.Companion.ControlCommandIdentifiers.ALLOW_OFF_OPTION.value,
+            allowOff
+        )
+        Log.d(TAG, "Synced ALLOW_OFF_OPTION=$allowOff to the AirPods (sent: $sent)")
+    }
+
     fun isCustomAction(
         action: StemAction?, default: StemAction?
     ): Boolean {
@@ -2784,6 +2801,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             })
 
                     setupStemActions()
+                    syncOffListeningMode()
 
                     while (socket.isConnected) {
                         try {
